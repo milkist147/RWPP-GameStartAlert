@@ -47,6 +47,7 @@ GameStartAlert 是一个面向 Rusted Warfare / RWPP 的客户端扩展。当前
 ```text
 .
 ├── README.md
+├── LICENSE
 ├── CHANGELOG.md
 ├── BUILD-VERIFICATION.md
 ├── build.bat
@@ -56,10 +57,11 @@ GameStartAlert 是一个面向 Rusted Warfare / RWPP 的客户端扩展。当前
 │   └── RWPP-GameStartAlert-1.1.4-OGG.jar
 ├── src/
 │   └── main/
-│       ├── java/cn/milkkfc/rwpp/gamestartalert/
-│       └── resources/META-INF/
+│       ├── java/
+│       └── resources/
 ├── tools/
 └── history/
+    ├── HISTORY-INDEX.md
     ├── source-snapshots/
     ├── patches/
     └── release-jars/
