@@ -143,8 +143,6 @@ dist-full-source\RWPP-GameStartAlert-1.1.5-full-source-build.jar
 
 ## 许可证
 
-## 许可证
-
 本项目采用 MIT License。
 
 详情请参阅仓库根目录中的 LICENSE 文件。
