@@ -66,14 +66,14 @@ final class VoiceWavePreparer {
             status.accept("Windows 语音已准备好。");
             AudioDiagnosticLogger.note(context, "Windows SAPI voice WAV prepared: " + wavFile
                     + ", bytes=" + Files.size(wavFile));
-            context.log("GameStartAlert 1.2.4: Windows SAPI voice WAV prepared.");
+            context.log("GameStartAlert 1.2.5: Windows SAPI voice WAV prepared.");
         } catch (Throwable error) {
             // Allow another attempt if the user re-selects the voice option after a failure.
             started.set(false);
             status.accept("Windows 语音准备失败：" + error.getMessage());
             AudioDiagnosticLogger.note(context, "Windows SAPI voice preparation failed: " + error);
             try {
-                context.log("GameStartAlert 1.2.4: unable to prepare Windows SAPI voice WAV.", error);
+                context.log("GameStartAlert 1.2.5: unable to prepare Windows SAPI voice WAV.", error);
             } catch (Throwable ignored) {}
         }
     }

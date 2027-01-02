@@ -52,7 +52,7 @@ final class GameStartAudio {
                 String key = "gamestartalert:sapi:" + sha256(bytes);
                 sound = soundPool.newSound(new ByteArrayInputStream(bytes), key);
                 log.info("SAPI WAV path=" + voiceWavPath + ", bytes=" + bytes.length + ", cacheKey=" + key);
-            } else if (choice == 7) {
+            } else if (choice == 7 || choice == 8) {
                 Path resolved = resolveCustomPath(customPath);
                 log.info("Configured path (raw): " + (customPath == null ? "<null>" : customPath));
                 log.info("Resolved absolute path: " + resolved);
@@ -77,7 +77,7 @@ final class GameStartAudio {
         } catch (Throwable error) {
             log.failure("RWPP audio playback failed", error);
             try {
-                context.log("GameStartAlert 1.2.4: RWPP audio playback failed (choice=" + choice + ").", error);
+                context.log("GameStartAlert 1.2.5: RWPP audio playback failed (choice=" + choice + ").", error);
             } catch (Throwable ignored) {}
         } finally {
             log.finish();

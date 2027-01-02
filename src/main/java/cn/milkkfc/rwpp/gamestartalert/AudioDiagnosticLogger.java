@@ -20,7 +20,7 @@ final class AudioDiagnosticLogger {
     private AudioDiagnosticLogger() {}
 
     static void logStartup(ExtensionContext context) {
-        append(context, "========== GameStartAlert 1.2.4 loaded ==========");
+        append(context, "========== GameStartAlert 1.2.5 loaded ==========");
         append(context, "Timestamp: " + now());
         append(context, "user.dir: " + System.getProperty("user.dir"));
         append(context, "Extension data directory: " + context.dataDirectory());
@@ -35,7 +35,7 @@ final class AudioDiagnosticLogger {
         session.info("Attempt timestamp: " + now());
         session.info("Trigger source: " + (triggerSource == null ? "unknown" : triggerSource));
         session.info("Selected sound option index: " + optionIndex
-                + " (0=disabled, 6=Windows SAPI voice, 7=custom OGG)");
+                + " (0=disabled, 6=Windows SAPI voice, 7=single custom OGG, 8=random OGG library)");
         session.info("Configured custom OGG path: " + (customPath == null ? "<null>" : customPath));
         session.info("Audio backend: RWPP GameSoundPool");
         return session;

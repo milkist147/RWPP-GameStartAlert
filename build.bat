@@ -38,9 +38,9 @@ if errorlevel 1 exit /b 1
 
 xcopy /e /i /y "src\main\resources\*" "build\classes\" >nul
 if errorlevel 2 exit /b 1
-jar --create --file "dist\RWPP-GameStartAlert-1.2.4.jar" -C build\classes .
+jar --create --file "dist\RWPP-GameStartAlert-1.2.5.jar" -C build\classes .
 if errorlevel 1 exit /b 1
 
 echo.
-echo [OK] dist\RWPP-GameStartAlert-1.2.4.jar
+echo [OK] dist\RWPP-GameStartAlert-1.2.5.jar
 endlocal
