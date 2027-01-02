@@ -1,31 +1,32 @@
-# 1.1.5 构建与回归验证记录
+# 1.2.4 构建与验证记录
 
-验证日期：2026-12-29
+## 编译输入
 
-## 编译
+- 用户提供的 RWML 1.0.5 映射 game-lib JAR（只读编译 classpath）
+- 用户提供的 RWPP 2.3.1 统一拓展 JAR（只读编译 classpath）
+- OpenJDK 21 编译器，使用 `--release 17` 生成 Java 17 兼容字节码
 
-- 使用 JDK 21 编译，目标字节码版本为 Java 17（`javac --release 17`）。
-- 完整 `src/main/java` 的 8 个 Java 源文件成功编译。
-- 生产补丁器 `PatchGameStartAlert115.java` 成功编译并运行。
-- 从 `base/RWPP-GameStartAlert-1.1.4-OGG.jar` 生成 1.1.5 JAR；输出包含更新后的 `SoundPlayer` 和新增的 `OggPcmPlayback`、`ClipPlaybackWaiter`。
+## 构建
 
-## 播放等待回归测试
+拓展全部 Java 源码使用 `javac --release 17` 编译，复制资源后打包为独立拓展 JAR。RWPP / RWML / Kotlin / Compose / JNA 实现类不会复制进输出包。
 
-使用动态代理模拟 Java Sound `Clip`：
+## 本版源代码变更
 
-- `Clip.start()` 返回后，`isRunning()` 与 `isActive()` 始终返回 `false`。
-- START 事件延迟发送。
-- STOP 事件在模拟音频完整播放后发送。
-- 测试验证等待器不会因启动后立即读到 `isRunning=false` 而提前返回，并检查最终帧位置达到 `44100/44100`。
+- `AeroSettingTextField` 的 `lengthLimitCount` 从错误的 `0` 修正为 `Integer.MAX_VALUE`，解决文本框拒绝所有非空输入的问题。
+- `enabled = true`、`MutableState<SettingsDraft>` 状态同步、`rwpp-client` 设置分类和其余功能均保持 1.2.3 不变。
+- 拓展描述、作者和配置键保持不变；依赖声明仍为 `io.github.rwpp>=2.3.1`。
+- 不修改 RWPP / RWML 本体，不使用 Mixin、ASM、ClassFilePatch、反射或 SettingsScreen 补丁。
 
-结果：连续 3 次均通过。
+## 静态验证
 
-可在 Windows 开发环境执行 `test-playback-wait.bat` 重跑。
+`tools/VerifyPackage.py` 检查：
 
-## OGG 解码
+- 拓展 ID、版本、作者、描述和依赖元数据。
+- 必需的拓展编译类。
+- `rwpp-client` 设置分类和 Compose 可观察状态绑定。
+- 文本框 `enabled = true` 与 `lengthLimitCount = Integer.MAX_VALUE`。
+- JAR 中不存在 RWML class-patch 注册、SettingsScreen 补丁或被打包的 RWPP / RWML / Kotlin / Compose / JNA 主机依赖实现类。
 
-使用游戏自带 `com.corrodinggames.rts.java.audio.lwjgl.OggInputStream` 对不同长度 OGG/Vorbis 样本进行解码；0.25 秒、1.47 秒、5 秒的样本均到达解码末尾，输出 PCM 字节数按声道帧大小对齐。
+## 尚未验证
 
-## 验证范围说明
-
-以上包含源码编译、补丁构建、解码样本验证和模拟 Clip 事件时序测试。没有在用户的 Windows 游戏进程和真实声卡上直接运行 1.1.5，因此真实设备播放仍需安装后验证。
+没有在用户的真实 Rusted Warfare 游戏进程中启动此版本。因此文本框的真实键盘输入、光标和输入法行为仍需用户实测；保存 / 放弃修改、声音播放、Windows SAPI 和任务栏闪烁也需要实机复测。

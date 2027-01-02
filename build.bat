@@ -1,45 +1,46 @@
 @echo off
-setlocal
+setlocal EnableExtensions
+cd /d "%~dp0"
 
 if "%~1"=="" (
-    echo Usage: build.bat "full-path-to-game-lib.jar"
-    echo Example: build.bat "G:\SteamLibrary\steamapps\common\Rusted Warfare\game-lib.jar"
-    exit /b 1
+  set "GAME_LIB=libs\RWML1.0.5game-lib.jar"
+) else (
+  set "GAME_LIB=%~1"
 )
-
-set "ROOT=%~dp0"
-set "GAME_LIB=%~1"
-set "BASE=%ROOT%base\RWPP-GameStartAlert-1.1.4-OGG.jar"
-set "CLASSES=%ROOT%build\classes"
-set "DIST=%ROOT%dist"
+if "%~2"=="" (
+  set "RWPP_JAR=libs\RWPP-2.3.1.jar"
+) else (
+  set "RWPP_JAR=%~2"
+)
 
 if not exist "%GAME_LIB%" (
-    echo ERROR: game-lib JAR not found: "%GAME_LIB%"
-    exit /b 1
+  echo [ERROR] Cannot find RWML game-lib: "%GAME_LIB%"
+  echo Place it at libs\RWML1.0.5game-lib.jar or pass its path as argument 1.
+  exit /b 1
 )
-if not exist "%BASE%" (
-    echo ERROR: base extension JAR missing: "%BASE%"
-    exit /b 1
+if not exist "%RWPP_JAR%" (
+  echo [ERROR] Cannot find RWPP 2.3.1 extension JAR: "%RWPP_JAR%"
+  echo Place it at libs\RWPP-2.3.1.jar or pass its path as argument 2.
+  exit /b 1
 )
 
-if exist "%CLASSES%" rmdir /s /q "%CLASSES%"
-mkdir "%CLASSES%"
-if not exist "%DIST%" mkdir "%DIST%"
+where javac >nul 2>nul || (echo [ERROR] JDK 17+ javac was not found in PATH.& exit /b 1)
+where jar >nul 2>nul || (echo [ERROR] JDK jar tool was not found in PATH.& exit /b 1)
 
-javac --release 17 -encoding UTF-8 -cp "%BASE%;%GAME_LIB%" -d "%CLASSES%" ^
-  "%ROOT%src\main\java\cn\milkkfc\rwpp\gamestartalert\OggPcmPlayback.java" ^
-  "%ROOT%src\main\java\cn\milkkfc\rwpp\gamestartalert\ClipPlaybackWaiter.java"
+if exist build\classes rmdir /s /q build\classes
+mkdir build\classes
+if not exist dist mkdir dist
+if exist build\sources.txt del build\sources.txt
+for /r "src\main\java" %%F in (*.java) do echo "%%F" >> build\sources.txt
+
+javac --release 17 -encoding UTF-8 -cp "%GAME_LIB%;%RWPP_JAR%" -d build\classes @build\sources.txt
 if errorlevel 1 exit /b 1
 
-javac --release 17 -encoding UTF-8 -cp "%GAME_LIB%" -d "%CLASSES%" ^
-  "%ROOT%tools\PatchGameStartAlert115.java"
-if errorlevel 1 exit /b 1
-
-java -cp "%CLASSES%;%GAME_LIB%" PatchGameStartAlert115 ^
-  "%BASE%" "%CLASSES%" "%DIST%\RWPP-GameStartAlert-1.1.5-OGG.jar"
+xcopy /e /i /y "src\main\resources\*" "build\classes\" >nul
+if errorlevel 2 exit /b 1
+jar --create --file "dist\RWPP-GameStartAlert-1.2.4.jar" -C build\classes .
 if errorlevel 1 exit /b 1
 
 echo.
-echo Build completed. Output:
-echo %DIST%\RWPP-GameStartAlert-1.1.5-OGG.jar
+echo [OK] dist\RWPP-GameStartAlert-1.2.4.jar
 endlocal
